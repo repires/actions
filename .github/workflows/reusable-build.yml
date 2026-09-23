@@ -81,7 +81,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install just
-        uses: taiki-e/install-action@1a85bbbe6e8628d43d225ac830981df21a8567d2 # just
+        uses: taiki-e/install-action@cb30b4c9cca98bbd320daf128741850f83d8a99f # just
         with:
           tool: just
 
