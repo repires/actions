@@ -18,6 +18,6 @@ jobs:
       actions: read
       issues: read
       pull-requests: read
-    uses: repires/actions/.github/workflows/reusable-issue-lifecycle.yml@feat/issue-lifecycle-readonly-preview
+    uses: repires/actions/.github/workflows/reusable-issue-lifecycle.yml@main
     with:
       apply: ${{ inputs.apply }}
