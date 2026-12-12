@@ -1,0 +1,25 @@
+{
+  "repository": "repires/actions",
+  "display_name": "Sandbox",
+  "mode": "verify-after-ship",
+  "comment_marker": "<!-- sandbox-issue-lifecycle:v1 -->",
+  "delivery": {
+    "type": "release"
+  },
+  "bug_fields": [],
+  "main_ci_workflows": [".github/workflows/unit-tests.yml"],
+  "stages": {
+    "awaiting-release": {
+      "color": "fbca04",
+      "description": "The accepted fix is merged; delivery to the affected installation is pending."
+    },
+    "needs-verification": {
+      "color": "c2e0c6",
+      "description": "Verified delivery evidence is recorded; the reporter should test the fix."
+    }
+  },
+  "labels": {},
+  "retired_stages": [],
+  "standing_issues": [],
+  "label_aliases": {}
+}
