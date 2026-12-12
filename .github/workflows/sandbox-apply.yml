@@ -1,0 +1,23 @@
+name: Sandbox issue lifecycle (apply-capable candidate test)
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply (candidate source must fail closed in engine)
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  reconcile:
+    if: github.repository == 'repires/actions'
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+      pull-requests: write
+    uses: repires/actions/.github/workflows/reusable-issue-lifecycle.yml@feat/issue-lifecycle-readonly-preview
+    with:
+      apply: ${{ inputs.apply }}

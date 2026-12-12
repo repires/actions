@@ -2,22 +2,15 @@ name: Sandbox issue lifecycle (read-only candidate test)
 
 on:
   workflow_dispatch:
-    inputs:
-      apply:
-        description: Apply (candidate source must fail closed)
-        type: boolean
-        default: false
 
 permissions: {}
 
 jobs:
-  reconcile:
+  preview:
     if: github.repository == 'repires/actions'
     permissions:
       contents: read
       actions: read
       issues: read
       pull-requests: read
-    uses: repires/actions/.github/workflows/reusable-issue-lifecycle.yml@sandbox-exp
-    with:
-      apply: ${{ inputs.apply }}
+    uses: repires/actions/.github/workflows/reusable-issue-lifecycle-preview.yml@feat/issue-lifecycle-readonly-preview
