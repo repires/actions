@@ -190,17 +190,42 @@ jobs:
             echo "${summary_table}"
           } >> "${GITHUB_STEP_SUMMARY}"
 
-          open_issues_json=$(GH_TOKEN="${ISSUE_TOKEN}" gh issue list \
+          # Decide breaches before touching the issue backend. A healthy
+          # window needs no issue calls at all, and making them anyway
+          # turns an unavailable backend into a failed run: when the app
+          # token is missing the fallback repo is this repository, which
+          # may have issues disabled (e.g. a fork), so `gh issue list`
+          # exits 1 under `set -e` even though nothing is alerting. The
+          # alert itself is the issue (see below), never the run's exit
+          # code, so a breach whose issue cannot be filed warns instead
+          # of failing — the summary above is the durable record.
+          breaches_json=$(printf '%s' "${results}" | jq -c --argjson threshold "${THRESHOLD}" \
+            '[.[] | select(.rate_value >= 0 and $threshold > .rate_value)]')
+          breach_count=$(printf '%s' "${breaches_json}" | jq 'length')
+
+          if (( breach_count == 0 )); then
+            echo "Opened 0 issue(s)."
+            exit 0
+          fi
+
+          if ! open_issues_json=$(GH_TOKEN="${ISSUE_TOKEN}" gh issue list \
             --repo "${ISSUE_REPO}" \
             --state open \
             --limit 100 \
-            --json number,title,url)
+            --json number,title,url 2>&1); then
+            echo "::warning::Could not list issues in ${ISSUE_REPO}: ${open_issues_json} Skipping factory alert filing; the summary above is the record."
+            echo "Opened 0 issue(s)."
+            exit 0
+          fi
 
           existing_labels=$(GH_TOKEN="${ISSUE_TOKEN}" gh label list \
             --repo "${ISSUE_REPO}" \
             --limit 200 \
             --json name \
-            --jq '.[].name')
+            --jq '.[].name') || {
+            echo "::warning::Could not list labels in ${ISSUE_REPO}; filing alerts without labels."
+            existing_labels=''
+          }
 
           label_args=()
           for label in priority/p0 area/ci kind/bug; do
@@ -259,11 +284,14 @@ jobs:
           EOF
             )
 
-            GH_TOKEN="${ISSUE_TOKEN}" gh issue create \
+            if ! GH_TOKEN="${ISSUE_TOKEN}" gh issue create \
               --repo "${ISSUE_REPO}" \
               --title "${issue_title}" \
               --body "${issue_body}" \
-              "${label_args[@]}"
+              "${label_args[@]}"; then
+              echo "::warning::Failed to open factory alert issue for ${repo} ${pipeline} in ${ISSUE_REPO}; continuing."
+              continue
+            fi
 
             issues_opened=$((issues_opened + 1))
           done < <(jq -c '.[] | select(.rate_value >= 0 and .rate_value < 80)' <<<"${results}")
